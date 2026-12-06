@@ -7,8 +7,10 @@ Created on Sat Jun 28 23:59:29 2025
 
 class WorldHex:
     
-    def __init__(self, hex_position): # Each World Hex is created with a position [x, y].
+    def __init__(self, hex_position, index): # Each World Hex is created with a position [x, y].
         self.hex_position = hex_position
+        self.index = index
+        
         self.is_land = False # All world hexes begin as ocean tiles
         self.is_coast = False # Land hexes only
         self.is_shallows = False # Ocean hexes only
@@ -43,10 +45,14 @@ class WorldHex:
         self.landmark = ""
         self.civ_type = "wilds"
         self.dominion_indexes = []
+        self.dominion_incorporation_status = {}
         self.conflicts = []
     
     def getHexPosition(self):
         return self.hex_position # Returns [x,y] position as a list
+    
+    def getIndex(self):
+        return self.index
     
     """
     def getColor(self):
@@ -147,6 +153,9 @@ class WorldHex:
     
     def getDominionIndexes(self):
         return self.dominion_indexes
+    
+    def getDominionIncorporationStatus(self):
+        return self.dominion_incorporation_status
     
     def getConflicts(self):
         return self.conflicts
@@ -251,6 +260,10 @@ class WorldHex:
         
     def setDominionIndex(self, dominion_index):
         self.dominion_indexes.append(dominion_index)
+        
+    def setDominionIncorporationStatus(self, dominion_index, 
+                                       dominion_incorporation_status):
+        self.dominion_incorporation_status[dominion_index] = dominion_incorporation_status
         
     def addConflict(self, conflict, stage, monster_index=""):
         conflict_and_stage = [conflict, stage]

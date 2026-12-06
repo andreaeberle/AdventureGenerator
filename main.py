@@ -7,7 +7,6 @@ from BaseWorld.GameMaster import *
 
 oGameMaster = GameMaster()
 oGameMaster.startNewWorld() 
-#oGameMaster.startAdventure() # Muting until I can straighten out world building mechanics
 
 # A loop that allows user to switch between map views
 choice = "continue"
@@ -25,7 +24,8 @@ while choice != "quit":
     print("10) Dominions")
     print("11) Conflicts")
     print("12) Describe a Random Hex")
-    print("13) Quit")
+    print("13) Start Adventure")
+    print("14) Quit")
     
     choice = input("What would you like to view? Enter number: ")
     if choice == "1":
@@ -53,6 +53,8 @@ while choice != "quit":
     elif choice == "12":
         oGameMaster.showMap("random hex")
     elif choice == "13":
+        oGameMaster.startAdventure()
+    elif choice == "14":
         choice = "quit"
     else:
         print("Not a valid input. Please enter one of the numbers provided below:")

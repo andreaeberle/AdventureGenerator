@@ -63,11 +63,20 @@ class GameMaster:
         return all_options
     
     def showMap(self, view):
-        self.oWorldManager.showMap(view)            
+        if view == "random hex":
+            random_hex = self.oWorldManager.pickRandomHex()
+            highlighted_hexes = []
+            highlighted_hexes.append(random_hex)
+            self.oWorldManager.showMap(view, highlighted_hexes)
+        else:
+            self.oWorldManager.showMap(view)            
     
     def startAdventure(self):
         
         # Start by creating a main character.
         self.oCharacterManager.createCharacter()
+        starting_hex = self.oWorldManager.pickRandomHex()
+        goal_hex = self.oWorldManager.pickRandomHex(landmark=True)
+        self.oWorldManager.showMap("start adventure", [starting_hex,goal_hex])
+        self.oWorldManager.createSettlememt(starting_hex)
         
-            

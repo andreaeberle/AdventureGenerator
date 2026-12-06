@@ -74,23 +74,24 @@ class HexManager:
         self.degree_multiplier = num_rows/180 # The real world extends 90 degrees north and south
         
         world_hex_objects = []
+        index = 0
         for x in range(num_columns):
             for y in range(num_rows):
-                new_hex = WorldHex([x,y])
+                new_hex = WorldHex([x,y], index)
+                index += 1
                 world_hex_objects.append(new_hex)
                 self.world_hexes[(x,y)] = new_hex
         return world_hex_objects
                 
-    def drawWorldHexGrid(self, view):
+    def drawWorldHexGrid(self, view, highlighted_hexes):
         
         fig, ax = plt.subplots()
         
         self.world_hexes_keys = list(self.world_hexes.keys())
         
-        if view == "random hex":
-            all_hexes = list(self.world_hexes.values())
-            random_hex = np.random.choice(all_hexes)
-            self.getDetail(random_hex)
+        if view == "random hex" or view == "start adventure":
+            for highlighted_hex in highlighted_hexes:
+                self.getDetail(highlighted_hex)
         
         for key in self.world_hexes_keys:
             x,y = key
@@ -368,8 +369,23 @@ class HexManager:
                 else:
                     color = "royalblue"
                     
-                if hex_tile == random_hex:
+                if hex_tile == highlighted_hex:
                     color = "yellow"
+                    
+            if view == "start adventure":
+                title = "World Map: Starting Adventure"
+                
+                if hex_tile.getIsLand():
+                    color = "darkgoldenrod"
+                else:
+                    color = "royalblue"
+                    
+                if hex_tile == highlighted_hexes[0]:
+                    color = "yellow"
+                    
+                if len(highlighted_hexes) > 1:
+                    if hex_tile == highlighted_hexes[1]:
+                        color = "cyan"
                 
 
             self.drawHex(ax, x, y, color)
@@ -1516,9 +1532,21 @@ class HexManager:
             elif world_hex.getCoastType() == "east coast monsoon":
                 print("This hex is on the east coast of the continent.")
             else:
-                print(f"This hex is on the {self.coast_type} of the continent.")
+                print(f"This hex is on the {world_hex.getCoastType()} of the continent.")
                 
         if world_hex.getDominionIndexes():
             print("It is claimed by the following dominions:", world_hex.getDominionIndexes())
         else:
             print("It is not claimed by any dominions.")
+
+    def informSettlement(self, location):
+        
+        settlement_info = []
+        
+        area_conflicts = location.getConflicts()
+        settlement_info.append(area_conflicts)
+        
+        dominion_incorporation_info = location.getDominionIncorporationStatus()
+        settlement_info.append(dominion_incorporation_info)
+        
+        return settlement_info

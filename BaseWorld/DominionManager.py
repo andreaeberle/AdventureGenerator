@@ -70,14 +70,30 @@ class DominionManager:
         tax_options = ["money", "natural resources", "products", "people"]
         tax_types = np.random.choice(tax_options, size=2, replace=False)
         
+        # Setting class mobility
+        class_discrimination = discrimination_levels["class"]
+        if class_discrimination >= 9:
+            class_mobility_options = ["strictly immobile"]
+        elif 7 <= class_discrimination < 9:
+            class_mobility_options = ["somewhat mobile", "largely immobile"]
+        elif 2 <= class_discrimination < 7:
+            class_mobility_options = ["highly mobile", "somewhat mobile"]
+        elif class_discrimination <= 1:
+            class_mobility_options = ["highly mobile"]
+        else:
+            class_mobility_options = ["highly mobile", "somewhat mobile", 
+                                      "largely immobile", "strictly immobile"]
+        class_mobility = np.random.choice(class_mobility_options)
         
         new_dominion = Dominion(dominion_index, dominion_type, new_dominion_hexes,
                                 capital_hex, capital_type, age, government, secularity, 
                                 economy, education_access, education_requirement, 
                                 punishments, discrimination_levels, diplomacy_style, 
-                                assimilation_style, tax_types)
+                                assimilation_style, tax_types, class_mobility)
         
         self.dominions[dominion_index] = new_dominion
+        
+        return age
         
     def getDominionDetail(self, dominion_index=""):
         

@@ -11,7 +11,9 @@ from .BiomeManager import *
 from .PlantManager import *
 from .CreatureManager import *
 from .DominionManager import *
+from .SettlementManager import *
 
+from pprint import pprint
 
 class World:
     def __init__(self, all_races, all_biome_dicts, all_flora_dicts, all_fauna_dicts,
@@ -28,6 +30,8 @@ class World:
         self.oCreatureManager = CreatureManager(all_fauna_dicts)
         
         self.oDominionManager = DominionManager()
+        
+        self.oSettlementManager = SettlementManager()
 
         self.plates = []
         
@@ -80,6 +84,7 @@ class World:
     def addElevationFlavor(self):
         for world_hex in self.world_hexes:
             chance = np.random.randint(1,101)
+            # 5% chance to make mountains
             if chance <= 5:
                 if world_hex.getIsValley():
                     continue # No change to valleys
@@ -96,6 +101,7 @@ class World:
                     chance = np.random.randint(1,101)
                     if chance <= 20:
                         world_hex.setIsVolcanic()
+            # 5% chance to make highlands
             elif chance > 5 and chance <= 10:
                 if world_hex.getIsValley():
                     continue # No change to valleys
@@ -104,6 +110,7 @@ class World:
                         self.oHexManager.boostElevation(world_hex, 2000)
                     else:
                         self.oHexManager.setElevation(world_hex, "highlands")
+            # 10% chance to make valleys
             elif chance > 10 and chance <= 20:
                 if world_hex.getIsHighland() or world_hex.getIsHilly():
                     continue # No change to higher elevation hexes
@@ -601,6 +608,7 @@ class World:
                 # Start the dominion as the landmark hex or encircling the landmark hex
                 
                 new_dominion_hexes = [landmark_hex]
+                ordered_dominion_hexes = [landmark_hex]
                 dominion_landmarks = [landmark_hex]
                 
                 if dominion_size >= 7:
@@ -632,6 +640,7 @@ class World:
                                     
                         # Only viable additions will make it to this part of the code
                         new_dominion_hexes.append(neighbor)
+                        ordered_dominion_hexes.append(neighbor)
                         if neighbor.getLandmark():
                             dominion_landmarks.append(neighbor)
                     
@@ -737,6 +746,7 @@ class World:
                             
                             if len(expansion_options) == 1:
                                 new_dominion_hexes.append(expansion_options[0])
+                                ordered_dominion_hexes.append(expansion_options[0])
                                 was_expansion = True
                                 if expansion_options[0].getLandmark():
                                     dominion_landmarks.append(expansion_options[0])
@@ -744,6 +754,7 @@ class World:
                             elif len(expansion_options) > 1:
                                 new_hex = np.random.choice(expansion_options)
                                 new_dominion_hexes.append(new_hex)
+                                ordered_dominion_hexes.append(new_hex)
                                 was_expansion = True
                                 if new_hex.getLandmark():
                                     dominion_landmarks.append(new_hex)
@@ -776,12 +787,68 @@ class World:
                 capital_type = capital_hex.getLandmark()
                 
                 
-                self.oDominionManager.createDominion(dominion_index,dominion_type,
-                                                     new_dominion_hexes, capital_hex, 
+                dominion_age = self.oDominionManager.createDominion(dominion_index,dominion_type,
+                                                     ordered_dominion_hexes, capital_hex, 
                                                      capital_type)
                 
-                for world_hex in new_dominion_hexes:
+                # If dominion is declining or collapsing, determine what its
+                # previous stage was for assigning hex incorporation status.
+                if dominion_age == "declining" or dominion_age == "collapsing":
+                    age_options = ["fledgling", "growing", "stable"]
+                    dominion_age = np.random.choice(age_options)
+                    
+                # If dominion is stable, determine whether there are old
+                # incorporations or if all hexes are deeply incorporated
+                if dominion_age == "stable":
+                    chance = np.random.randint(0,2)
+                
+                for world_hex in ordered_dominion_hexes:
+                    # Let each hex know it's in this dominion
                     world_hex.setDominionIndex(dominion_index)
+                    
+                    # Let each hex know it's level of incorporation into the 
+                    # dominion
+
+                    if dominion_age == "fledgling":
+                        # First hex has a 50/50 chance of being deeply 
+                        # incorporated.
+                        if ordered_dominion_hexes.index(world_hex) == 0:
+                            chance = np.random.randint(0,2)
+                            if chance == 0:
+                                dominion_incorporation_status = "deeply incorporated"
+                            else:
+                                dominion_incorporation_status = "recently incorporated"
+                        # All other hexes will be recently incorporated.
+                        else:
+                            dominion_incorporation_status = "recently incorporated"
+                    elif dominion_age == "growing":
+                        # The last 25% of hexes will be recently incorporated.
+                        if ordered_dominion_hexes.index(world_hex) >= int(len(ordered_dominion_hexes)*0.75):
+                            dominion_incorporation_status = "recently incorporated"
+                        # The middle 50% of hexes will be old incorporations.
+                        elif ordered_dominion_hexes.index(world_hex) >= int(len(ordered_dominion_hexes)*0.25):
+                            dominion_incorporation_status = "old incorporation"
+                        # All other hexes will be deeply incorporated.
+                        else:
+                            dominion_incorporation_status = "deeply incorporated"
+                    elif dominion_age == "stable":
+                        # 50/50 chance that all hexes will be deeply incorporated.
+                        if chance == 0: # This was set before the for loop
+                            dominion_incorporation_status = "deeply incorporated"
+                        else:
+                            # The last 25% of hexes will be old incorporations.
+                            if ordered_dominion_hexes.index(world_hex) >= int(len(ordered_dominion_hexes)*0.75):
+                                dominion_incorporation_status = "old incorporation"
+                            # All other hexes will be deeply incorporated.
+                            else:
+                                dominion_incorporation_status = "deeply incorporated"
+                    
+                    else:
+                        print("Something went wrong. A dominion snuck by the hex incorporation process.")
+                        print(dominion_age)
+                        
+                    world_hex.setDominionIncorporationStatus(dominion_index, 
+                                                             dominion_incorporation_status)
                                     
                 dominion_index += 1
         
@@ -894,7 +961,7 @@ class World:
                                 plague_stages = ["burgeoning", "raging"]
                                 conflict_stage = np.random.choice(plague_stages)
                                 first_neighbor.addConflict("plague",conflict_stage)
-                                if conflict_stage != "burgeoning":                                    # Check for spread to neighbors
+                                if conflict_stage != "burgeoning":                                    
                                     # Check for spread to neighbors
                                     second_neighbors = self.oHexManager.getNeighbors(first_neighbor)
                                     for second_neighbor in second_neighbors:
@@ -976,5 +1043,30 @@ class World:
                     
                 monster_index += 1
             
-    def showMap(self, view):
-        self.oHexManager.drawWorldHexGrid(view)
+    def showMap(self, view, highlighted_hexes=[]):
+        self.oHexManager.drawWorldHexGrid(view, highlighted_hexes)
+        
+    def pickRandomHex(self, landmark=False):
+        if landmark:
+            random_hex = np.random.choice(self.landmark_hexes)
+        else:
+            random_hex = np.random.choice(self.world_hexes)
+        
+        return random_hex
+
+    def createSettlememt(self, location):
+        # Creates a list of info needed to create settlement
+        settlement_info = self.oHexManager.informSettlement(location)
+        # Unpacking info
+        area_conflicts = settlement_info[0]
+        dominion_incorporation_info = settlement_info[1]
+        print(dominion_incorporation_info)
+        # !!! NOTE: If there are multiple dominions present, I'm just picking 
+        # from the first one listed. This is not the ideal way to do this.
+        if len(dominion_incorporation_info) > 0:
+            dominion_incorporation_status = next(iter(dominion_incorporation_info.values()))
+        else:
+            dominion_incorporation_status = "none"
+        
+        self.oSettlementManager.createSettlement(location, area_conflicts,
+                                                 dominion_incorporation_status)

@@ -7,7 +7,7 @@ class Dominion:
     def __init__(self, dominion_index, dominion_type, hex_list, capital_hex, 
                  capital_type, age, government, secularity, economy, education_access, 
                  education_requirement, punishments, discrimination_levels, 
-                 diplomacy_style, assimilation_style, tax_types):
+                 diplomacy_style, assimilation_style, tax_types, class_mobility):
 
         self.index = dominion_index        
         self.type = dominion_type
@@ -34,6 +34,7 @@ class Dominion:
         self.diplomacy_style = diplomacy_style
         self.assimilation_style = assimilation_style
         self.tax_types = tax_types
+        self.class_mobility = class_mobility
         
         self.war_opponents = []
         self.revolts = [] # List of world hexes in active revolt
@@ -42,8 +43,8 @@ class Dominion:
         
         detail = f"""
         Dominion {self.index} is a {self.age} {self.type}. Its capital is a {self.capital_type}.
-        The dominion is ruled by a {self.secularity} {self.government} and operates a 
-        {self.economy} economy. Education in the dominion is {self.education_requirement} 
+        The dominion is ruled by a {self.secularity} {self.government} and operates
+        a {self.economy} economy. Education in the dominion is {self.education_requirement} 
         and {self.education_access}. The rule of law is maintained by threat of the 
         following punishments: 
         {self.punishments}.
@@ -54,7 +55,8 @@ class Dominion:
         The dominion takes a(n) {self.diplomacy_style} approach to diplomacy and has
         been {self.assimilation_style} in its assimilation across recently conquered areas.
         The dominion extracts taxes from its citizens in the form of 
-        {self.tax_types[0]} and {self.tax_types[1]}.
+        {self.tax_types[0]} and {self.tax_types[1]}. The dominion has a {self.class_mobility} 
+        class structure.
         """
         
         return detail

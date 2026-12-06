@@ -144,5 +144,11 @@ class WorldManager:
         
         self.oWorld.addConflicts()
                 
-    def showMap(self, view):
-        self.oWorld.showMap(view)
+    def showMap(self, view, highlighted_hexes=[]):
+        self.oWorld.showMap(view, highlighted_hexes)
+        
+    def pickRandomHex(self, landmark=None):
+        return self.oWorld.pickRandomHex(landmark)
+    
+    def createSettlememt(self, location):
+        self.oWorld.createSettlememt(location)
