@@ -65,6 +65,19 @@ class HexManager:
     
       hexagon = Polygon(vertices, closed=True, edgecolor='black', facecolor=color)
       ax.add_patch(hexagon)
+      
+    def drawRegionHex(self, ax, x, y, color):
+        delta = 1/np.sqrt(3)
+        radius = (delta*2/np.sqrt(3))/6
+        num_sides = 6
+      
+        angles = np.linspace(0, 2 * np.pi, num_sides, endpoint=False)
+        vertices_x = x + radius * np.sin(angles)
+        vertices_y = y + radius * np.cos(angles)
+        vertices = np.column_stack([vertices_x, vertices_y])
+      
+        hexagon = Polygon(vertices, closed=True, edgecolor='black', facecolor=color)
+        ax.add_patch(hexagon)
     
     def createWorldHexGrid(self, num_rows, num_columns):
         self.num_rows = num_rows
@@ -74,11 +87,10 @@ class HexManager:
         self.degree_multiplier = num_rows/180 # The real world extends 90 degrees north and south
         
         world_hex_objects = []
-        index = 0
         for x in range(num_columns):
             for y in range(num_rows):
+                index = 60*y+x
                 new_hex = WorldHex([x,y], index)
-                index += 1
                 world_hex_objects.append(new_hex)
                 self.world_hexes[(x,y)] = new_hex
         return world_hex_objects
@@ -283,8 +295,8 @@ class HexManager:
                 if wetland_type == "estuary":
                     color = "darkcyan"
                     
-                if wetland_type and not "estuary" in wetland_type:
-                    print(wetland_type)
+                #if wetland_type and not "estuary" in wetland_type:
+                    #print(wetland_type)
 
             if view == "debug resources":
                 title = "World Map: Debugging Resources"
@@ -393,6 +405,36 @@ class HexManager:
         plt.title(title)
         plt.xlim(-2,70)
         plt.ylim(-2,31)
+        plt.show()
+
+    def drawRegionHexGrid(self, region_hexes):
+        
+        # region_hexes should be a list of (x, y) tuples
+        
+        fig, ax = plt.subplots()
+        x_coords = []
+        y_coords = []
+        
+        color = "yellow"
+        
+        for i,coordinates in enumerate(region_hexes):
+            x,y = coordinates
+            
+            x_coords.append(x)
+            y_coords.append(y)
+        
+            self.drawRegionHex(ax, x, y, color)
+            #print(x,y,str(i))
+            
+        x_min = min(x_coords) - 1
+        x_max = max(x_coords) + 1
+        
+        y_min = min(y_coords) - 1
+        y_max = max(y_coords) + 1
+        
+        plt.xlim(x_min,x_max)
+        plt.ylim(y_min,y_max)
+        ax.set_aspect('equal')
         plt.show()
 
     def createContinent(self, size, index):
@@ -794,6 +836,10 @@ class HexManager:
                 continue
             elif neighbor.getIsLand(): # If any neighbor is a land hex, it's a shallows hex
                 world_hex.setIsShallows()
+                # Check if there are islands at a region hex level
+                chance = np.random.randint(1,101)
+                if chance <= 4:
+                    world_hex.setHasIslands()
     
     def checkIfLake(self, world_hex):
         if not world_hex.getIsLand():
@@ -1550,3 +1596,14 @@ class HexManager:
         settlement_info.append(dominion_incorporation_info)
         
         return settlement_info
+    
+    def getZoomIndexes(self, hex_tile):
+        zoom_indexes = [hex_tile.getIndex(),]
+        neighbors = self.getNeighbors(hex_tile)
+        for neighbor in neighbors:
+            if not neighbor:
+                print("Must be zooming in on a top or bottom edge!")
+                continue
+            new_index = neighbor.getIndex()
+            zoom_indexes.append(new_index)
+        return zoom_indexes

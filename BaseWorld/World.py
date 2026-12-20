@@ -1044,7 +1044,10 @@ class World:
                 monster_index += 1
             
     def showMap(self, view, highlighted_hexes=[]):
-        self.oHexManager.drawWorldHexGrid(view, highlighted_hexes)
+        if view == "region hex zoom":
+            self.oHexManager.drawRegionHexGrid(highlighted_hexes)
+        else:
+            self.oHexManager.drawWorldHexGrid(view, highlighted_hexes)
         
     def pickRandomHex(self, landmark=False):
         if landmark:
@@ -1070,3 +1073,6 @@ class World:
         
         self.oSettlementManager.createSettlement(location, area_conflicts,
                                                  dominion_incorporation_status)
+        
+    def zoomIn(self, hex_tile):
+        return self.oHexManager.getZoomIndexes(hex_tile)

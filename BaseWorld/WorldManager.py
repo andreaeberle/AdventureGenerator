@@ -152,3 +152,6 @@ class WorldManager:
     
     def createSettlememt(self, location):
         self.oWorld.createSettlememt(location)
+        
+    def zoomIn(self, hex_tile):
+        return self.oWorld.zoomIn(hex_tile)

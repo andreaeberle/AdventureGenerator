@@ -243,6 +243,8 @@ def region_hexes(world_df = None):
         world_df = constants['m0']
     elif isinstance(world_df,pd.DataFrame):
         world_df = world_df.index
+    elif isinstance(world_df,list):
+        pass
     else:
         print(f"world_df was type {type(world_df)}, that's weird" )
     next_level,nko = roll_up_resolution(constants,keep_only = world_df)

@@ -14,6 +14,7 @@ class WorldHex:
         self.is_land = False # All world hexes begin as ocean tiles
         self.is_coast = False # Land hexes only
         self.is_shallows = False # Ocean hexes only
+        self.has_islands = False
         self.continent_index = None
         self.plate_index = ""
         self.plate_type = ""
@@ -67,6 +68,9 @@ class WorldHex:
     
     def getIsShallows(self):
         return self.is_shallows
+    
+    def getHasIslands(self):
+        return self.has_islands
     
     def getContinentIndex(self):
         return self.continent_index
@@ -177,6 +181,9 @@ class WorldHex:
         
     def setIsShallows(self):
         self.is_shallows = True
+        
+    def setHasIslands(self):
+        self.has_islands = True
         
     def setIsLake(self):
         self.is_lake = True
